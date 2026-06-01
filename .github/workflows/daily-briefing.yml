@@ -19,6 +19,7 @@ on:
 jobs:
   briefing:
     runs-on: ubuntu-latest
+    environment: NewsPro
     timeout-minutes: 15
 
     steps:
