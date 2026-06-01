@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    background: #f5f5f5;
+    margin: 0;
+    padding: 0;
+    color: #333;
+  }
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  .header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #fff;
+    padding: 28px 32px;
+    text-align: center;
+  }
+  .header h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  .header .date {
+    margin: 0;
+    font-size: 14px;
+    opacity: 0.8;
+  }
+  .header .degraded-badge {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 4px 12px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    font-size: 12px;
+    color: #ffcc00;
+  }
+  .body {
+    padding: 24px 32px;
+  }
+  .section {
+    margin-bottom: 24px;
+  }
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #eee;
+  }
+  .section-title .icon {
+    margin-right: 6px;
+  }
+  .section-title .count {
+    font-weight: 400;
+    font-size: 13px;
+    color: #999;
+    margin-left: 4px;
+  }
+  .card {
+    background: #fafafa;
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    border-left: 3px solid #ddd;
+  }
+  .card.cat-科技 { border-left-color: #3b82f6; }
+  .card.cat-电力 { border-left-color: #f59e0b; }
+  .card.cat-半导体 { border-left-color: #8b5cf6; }
+  .card.cat-新能源 { border-left-color: #10b981; }
+  .card.cat-宏观 { border-left-color: #6b7280; }
+  .card .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 4px;
+    line-height: 1.5;
+  }
+  .card .card-title a {
+    color: #1a1a2e;
+    text-decoration: none;
+  }
+  .card .card-title a:hover {
+    color: #3b82f6;
+  }
+  .card .card-meta {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 10px;
+  }
+  .card .card-meta .source {
+    color: #666;
+    font-weight: 500;
+  }
+  .card .card-meta .score {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    padding: 1px 6px;
+    border-radius: 8px;
+    margin-left: 6px;
+    font-size: 11px;
+  }
+  .card .card-content {
+    margin-top: 8px;
+  }
+  .card .card-summary {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #555;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #e5e5e5;
+  }
+  .card .card-analysis-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #3b82f6;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .card .card-analysis {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #333;
+    white-space: pre-line;
+  }
+  .card .card-fallback {
+    font-size: 13px;
+    color: #999;
+    font-style: italic;
+    padding: 8px 0;
+  }
+  .footer {
+    text-align: center;
+    padding: 20px 32px;
+    font-size: 12px;
+    color: #aaa;
+    border-top: 1px solid #eee;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>每日行业动态日报</h1>
+    <p class="date">{{ date_display }}</p>
+    {% if is_degraded %}
+    <span class="degraded-badge">降级模式 — 部分内容未经 AI 处理</span>
+    {% endif %}
+  </div>
+
+  <div class="body">
+    {% for category, articles in sections.items() %}
+    <div class="section">
+      <div class="section-title">
+        <span class="icon">{{ category_icons.get(category, "") }}</span>
+        {{ category }}
+        <span class="count">({{ articles|length }}条)</span>
+      </div>
+      {% for a in articles %}
+      <div class="card cat-{{ category }}">
+        <div class="card-title">
+          {% if a.url %}
+          <a href="{{ a.url }}">{{ a.title }}</a>
+          {% else %}
+          {{ a.title }}
+          {% endif %}
+        </div>
+        <div class="card-meta">
+          <span class="source">{{ a.source_name }}</span>
+          {% if a.published_at %}
+          · {{ a.published_at[:10] }}
+          {% endif %}
+          {% if a.importance_score and a.importance_score > 0 %}
+          <span class="score">重要度 {{ a.importance_score }}/5</span>
+          {% endif %}
+        </div>
+        <div class="card-content">
+          {% if a.summary %}
+          <div class="card-summary">{{ a.summary }}</div>
+          {% endif %}
+          {% if a.analysis and a.analysis != "该条新闻的 AI 解读暂不可用，请查看原文链接了解更多。" %}
+          <div class="card-analysis-label">分析</div>
+          <div class="card-analysis">{{ a.analysis }}</div>
+          {% elif not a.summary %}
+          <div class="card-fallback">{{ a.description or "暂无解读" }}</div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="footer">
+    由 DeepSeek AI 分析生成 · {{ generated_at }}<br>
+    本日报仅供行业研究参考，不构成投资建议
+  </div>
+
+</div>
+</body>
+</html>
